@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 620" role="img" aria-label="紫老头和小太阳在图书馆的书桌前认真学习">
+  <defs>
+    <linearGradient id="sSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe4d4"/><stop offset="1" stop-color="#e9b6a2"/></linearGradient>
+    <linearGradient id="sHair" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#342d3e"/><stop offset="1" stop-color="#110e18"/></linearGradient>
+    <linearGradient id="sGirlHair" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#513843"/><stop offset="1" stop-color="#261824"/></linearGradient>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#936c5a"/><stop offset="1" stop-color="#523a38"/></linearGradient>
+    <linearGradient id="graySweater" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7d7f8c"/><stop offset="1" stop-color="#4b4c5d"/></linearGradient>
+    <linearGradient id="book1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2c96f"/><stop offset="1" stop-color="#aa713c"/></linearGradient>
+    <linearGradient id="book2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#829ac0"/><stop offset="1" stop-color="#455877"/></linearGradient>
+    <radialGradient id="lampGlow"><stop stop-color="#ffe3a6" stop-opacity=".58"/><stop offset="1" stop-color="#ffd58c" stop-opacity="0"/></radialGradient>
+    <filter id="sSoft"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <style>
+    .boyS{animation:boyS 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 92%}
+    .girlS{animation:girlS 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 92%}
+    .lamp{animation:lampGlow 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 90%}
+    @keyframes boyS{from{transform:rotate(-.5deg)}to{transform:rotate(1.2deg) translateY(2px)}}
+    @keyframes girlS{from{transform:rotate(.7deg)}to{transform:rotate(-1deg) translateY(1px)}}
+    @keyframes lampGlow{to{opacity:.78;transform:scale(1.025)}}
+  </style>
+  <ellipse cx="286" cy="574" rx="230" ry="25" fill="#0e1119" opacity=".28" filter="url(#sSoft)"/>
+  <g class="lamp">
+    <circle cx="445" cy="259" r="116" fill="url(#lampGlow)" filter="url(#sSoft)"/>
+    <path d="M445 318 L445 372" stroke="#31333e" stroke-width="8" stroke-linecap="round"/>
+    <path d="M413 318 L476 318 L462 269 Q447 251 428 270Z" fill="#e4bb73" stroke="#705b3d" stroke-width="4"/>
+    <path d="M421 370 Q445 384 470 370" fill="none" stroke="#4e4037" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g class="girlS">
+    <path d="M342 358 C326 390 320 437 337 477" fill="none" stroke="#1f1a24" stroke-width="60" stroke-linecap="round"/>
+    <path d="M337 293 Q315 310 300 337" fill="none" stroke="#25202b" stroke-width="20" stroke-linecap="round"/>
+    <path d="M373 293 Q392 314 401 338" fill="none" stroke="#25202b" stroke-width="20" stroke-linecap="round"/>
+    <path d="M326 304 Q351 284 380 300 Q397 329 384 367 L320 367Z" fill="#19151f" stroke="#332b3a" stroke-width="4"/>
+    <path d="M329 286 Q326 249 350 231 Q375 214 398 236 Q411 259 399 291 Q381 302 361 300 Q340 298 329 286Z" fill="url(#sGirlHair)"/>
+    <path d="M334 277 Q336 254 353 244 Q370 234 386 249 Q398 263 391 281 Q375 268 361 269 Q348 270 334 277Z" fill="url(#sSkin)" stroke="#b67d70" stroke-width="2"/>
+    <path d="M356 232 Q377 219 395 238 Q408 256 397 281 Q386 262 370 256 Q355 251 339 264 Q338 246 356 232Z" fill="url(#sGirlHair)"/>
+    <path d="M398 247 C420 255 422 281 411 300 C405 310 397 307 401 296 C406 284 399 270 390 262Z" fill="url(#sGirlHair)"/>
+    <path d="M348 264 Q356 260 362 265 M375 264 Q382 260 388 265" fill="none" stroke="#41303a" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="356" cy="272" rx="3.2" ry="4.3" fill="#32232f"/><ellipse cx="382" cy="272" rx="3.2" ry="4.3" fill="#32232f"/>
+    <circle cx="356" cy="272" r="7" fill="none" stroke="#77747b" stroke-width="2"/><circle cx="382" cy="272" r="7" fill="none" stroke="#77747b" stroke-width="2"/>
+    <path d="M369 274 L369 283 M362 283 L376 283" stroke="#77747b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M361 293 Q369 297 377 292" fill="none" stroke="#9d5965" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M319 312 C303 334 295 356 299 379" fill="none" stroke="#5d5768" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="299" cy="380" r="8" fill="url(#sSkin)"/>
+    <path d="M399 318 C412 340 418 360 414 380" fill="none" stroke="#5d5768" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="414" cy="381" r="8" fill="url(#sSkin)"/>
+  </g>
+  <g class="boyS">
+    <path d="M233 348 C213 386 211 437 230 477" fill="none" stroke="#20202a" stroke-width="65" stroke-linecap="round"/>
+    <path d="M238 291 Q218 311 207 337" fill="none" stroke="#565865" stroke-width="21" stroke-linecap="round"/>
+    <path d="M279 291 Q296 311 303 337" fill="none" stroke="#565865" stroke-width="21" stroke-linecap="round"/>
+    <path d="M225 308 Q250 286 285 302 Q300 330 287 365 L222 365Z" fill="url(#graySweater)" stroke="#494b59" stroke-width="4"/>
+    <path d="M229 289 Q224 252 247 231 Q272 211 296 235 Q311 258 300 292 Q282 305 258 303 Q238 301 229 289Z" fill="url(#sHair)"/>
+    <path d="M234 277 Q237 252 255 242 Q272 233 289 248 Q302 263 294 282 Q278 267 261 269 Q248 271 234 277Z" fill="url(#sSkin)" stroke="#b1796b" stroke-width="2"/>
+    <path d="M255 232 Q278 217 297 237 Q311 255 299 281 Q287 261 270 256 Q253 251 237 263 Q236 245 255 232Z" fill="url(#sHair)"/>
+    <path d="M246 263 Q254 259 261 264 M275 263 Q283 259 290 264" fill="none" stroke="#42303b" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="253" cy="271" rx="3.2" ry="4.5" fill="#2e2130"/><ellipse cx="281" cy="270" rx="3.2" ry="4.5" fill="#2e2130"/>
+    <path d="M266 275 Q263 281 267 283" fill="none" stroke="#c3877d" stroke-width="2" stroke-linecap="round"/>
+    <path d="M259 293 Q269 297 278 291" fill="none" stroke="#96535e" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M207 315 C193 337 190 357 195 376" fill="none" stroke="#5f6070" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="195" cy="377" r="8" fill="url(#sSkin)"/>
+    <path d="M301 314 C315 333 320 352 316 371" fill="none" stroke="#5f6070" stroke-width="16" stroke-linecap="round"/>
+    <circle cx="316" cy="372" r="8" fill="url(#sSkin)"/>
+  </g>
+  <path d="M91 386 Q278 363 480 387 L500 424 Q291 445 74 424Z" fill="url(#desk)" stroke="#4b3431" stroke-width="5"/>
+  <path d="M108 423 L97 552 M457 424 L470 551" stroke="#493330" stroke-width="13" stroke-linecap="round"/>
+  <path d="M126 508 Q279 524 440 506" fill="none" stroke="#3c2a29" stroke-width="6" opacity=".7"/>
+  <g>
+    <path d="M111 365 L196 366 L202 396 L111 395Z" fill="url(#book1)" stroke="#7f5637" stroke-width="3"/>
+    <path d="M120 347 L213 347 L219 373 L120 373Z" fill="url(#book2)" stroke="#475571" stroke-width="3"/>
+    <path d="M219 343 L289 356 L282 389 L220 375Z" fill="#ece3d2" stroke="#b7aa96" stroke-width="3"/>
+    <path d="M230 355 L276 364 M228 367 L271 376" stroke="#bcae98" stroke-width="2" stroke-linecap="round"/>
+    <path d="M337 369 L385 361 L389 393 L340 400Z" fill="#e6d8c5" stroke="#b3a08a" stroke-width="3"/>
+    <path d="M358 343 C358 322 372 311 385 311 C398 311 410 322 410 340 L402 353 L367 353Z" fill="#e9edf1" stroke="#8b8f99" stroke-width="3"/>
+    <path d="M367 353 Q384 361 402 353" fill="none" stroke="#92b6cf" stroke-width="5"/>
+    <path d="M183 393 L225 389 L226 420 L184 424Z" fill="#d3c4af"/><path d="M190 386 L242 385 L243 397 L190 398Z" fill="#7a4d40"/>
+  </g>
+  <g opacity=".55">
+    <path d="M92 270 q8 -13 16 0 q-8 -6 -16 0Z" fill="#ffe1a6"/>
+    <circle cx="103" cy="236" r="2" fill="#ffe9bb"/><circle cx="477" cy="206" r="2.4" fill="#ffe9bb"/>
+  </g>
+</svg>

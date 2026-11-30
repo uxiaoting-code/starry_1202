@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 560" role="img" aria-label="紫老头和小太阳背着书包一起走在放学路上">
+  <defs>
+    <linearGradient id="mSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6d2bd"/><stop offset="1" stop-color="#d9a58f"/></linearGradient>
+    <linearGradient id="mBoyHair" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#2f2937"/><stop offset="1" stop-color="#100d18"/></linearGradient>
+    <linearGradient id="mGirlHair" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#4e3540"/><stop offset="1" stop-color="#241723"/></linearGradient>
+    <linearGradient id="mBagGirl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#93a59c"/><stop offset=".48" stop-color="#56685f"/><stop offset=".52" stop-color="#3d4744"/><stop offset="1" stop-color="#292f31"/></linearGradient>
+    <linearGradient id="mPants" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c5aa70"/><stop offset="1" stop-color="#8f754a"/></linearGradient>
+    <linearGradient id="mRoadGlow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9dca3" stop-opacity=".32"/><stop offset="1" stop-color="#5a3555" stop-opacity="0"/></linearGradient>
+    <filter id="mShadow"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <style>
+    .boy{animation:walkA 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 98%}
+    .girl{animation:walkB 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 98%}
+    .pony{animation:pony 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:40% 10%}
+    @keyframes walkA{to{transform:translateY(-3px) rotate(.5deg)}}
+    @keyframes walkB{to{transform:translateY(-2px) rotate(-.7deg)}}
+    @keyframes pony{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+  </style>
+  <ellipse cx="258" cy="526" rx="188" ry="21" fill="#2e182d" opacity=".22" filter="url(#mShadow)"/>
+  <path d="M95 515 Q260 455 424 514 L390 548 Q260 519 129 550Z" fill="url(#mRoadGlow)"/>
+  <g class="boy">
+    <path d="M278 238 Q290 204 313 183" fill="none" stroke="#17131f" stroke-width="21" stroke-linecap="round"/>
+    <path d="M326 186 Q340 208 351 237" fill="none" stroke="#17131f" stroke-width="21" stroke-linecap="round"/>
+    <path d="M267 232 Q287 211 311 214 Q333 216 354 235 L342 320 Q312 333 279 320Z" fill="#15121b" stroke="#292230" stroke-width="4"/>
+    <path d="M285 323 L307 323 L306 421 Q300 432 292 430 L280 427Z" fill="#17131f"/>
+    <path d="M316 323 L340 318 L359 412 Q356 427 346 430 L335 425Z" fill="#17131f"/>
+    <path d="M282 425 L307 425 L311 451 Q304 460 292 458 L276 454Z" fill="#0d0b12"/>
+    <path d="M337 424 L360 413 L377 436 Q375 450 364 455 L350 454Z" fill="#0d0b12"/>
+    <path d="M274 234 Q294 217 316 216 Q338 217 356 235 L367 309 Q333 327 300 320 Q280 316 267 307Z" fill="#121018" stroke="#302737" stroke-width="4"/>
+    <path d="M290 217 Q315 238 342 219" fill="none" stroke="#3c3248" stroke-width="4"/>
+    <path d="M302 220 Q310 228 318 221 L326 300 Q308 309 290 302Z" fill="#0b0a0e" stroke="#24202a" stroke-width="3"/>
+    <path d="M302 252 Q300 278 306 301" fill="none" stroke="#3a3145" stroke-width="2"/>
+    <path d="M336 230 Q349 258 347 292" fill="none" stroke="#2e2836" stroke-width="3"/>
+    <path d="M285 219 Q274 182 296 158 Q318 139 344 157 Q364 177 351 220 Q337 234 321 234 Q301 234 285 219Z" fill="url(#mBoyHair)"/>
+    <path d="M294 184 Q315 163 342 174 Q355 184 349 201 Q326 191 310 201 Q299 207 290 201Z" fill="#211b27"/>
+    <path d="M282 214 Q288 236 306 240 Q326 243 343 226" fill="none" stroke="url(#mSkin)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M287 211 C288 226 298 235 313 235 C328 234 339 222 343 206" fill="url(#mSkin)" stroke="#b88172" stroke-width="2"/>
+    <path d="M275 230 Q264 238 265 251" fill="none" stroke="#17121c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M356 234 Q369 245 366 258" fill="none" stroke="#17121c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M287 458 L279 468 Q285 476 296 472 L305 465" fill="#26232a"/>
+    <path d="M352 452 L350 466 Q357 473 367 465 L374 456" fill="#26232a"/>
+  </g>
+  <g class="girl">
+    <path d="M133 229 Q114 248 105 281" fill="none" stroke="#d9c7c5" stroke-width="19" stroke-linecap="round"/>
+    <path d="M188 232 Q204 249 214 282" fill="none" stroke="#d9c7c5" stroke-width="19" stroke-linecap="round"/>
+    <path d="M123 230 Q151 207 183 218 Q203 229 217 259 L201 321 Q160 334 124 317Z" fill="#b9aaa9" stroke="#66575e" stroke-width="4"/>
+    <path d="M122 238 Q151 222 184 231 L198 260 L175 241 L150 247 L127 266Z" fill="#8e7d81"/>
+    <path d="M140 321 L170 322 L167 431 Q161 441 152 439 L137 434Z" fill="url(#mPants)"/>
+    <path d="M177 322 L204 318 L229 420 Q228 437 217 441 L205 435Z" fill="url(#mPants)"/>
+    <path d="M132 430 L160 433 L163 453 Q157 462 145 459 L128 454Z" fill="#5c504d"/>
+    <path d="M204 432 L225 426 L245 443 Q245 455 235 460 L220 458Z" fill="#5c504d"/>
+    <path d="M116 222 Q137 204 161 204 Q192 204 215 225 L200 286 Q159 301 122 281Z" fill="url(#mBagGirl)" stroke="#3b4741" stroke-width="4"/>
+    <path d="M117 226 Q162 246 213 225" fill="none" stroke="#aebbb4" stroke-width="4"/>
+    <path d="M123 270 Q163 288 205 269" fill="none" stroke="#252e2c" stroke-width="3"/>
+    <path d="M145 240 L179 240 L178 266 L144 265Z" fill="#c5c7bd" stroke="#4b5751" stroke-width="2"/>
+    <path d="M148 243 L172 243 L148 262" fill="#818f87" opacity=".7"/>
+    <path d="M123 226 L116 277" stroke="#a37752" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="117" cy="274" r="6" fill="#94643f"/>
+    <path d="M207 228 C212 239 212 258 205 269" fill="none" stroke="#aebbb4" stroke-width="3"/>
+    <path d="M121 205 Q119 173 142 158 Q165 143 190 160 Q210 178 202 213 Q183 224 161 223 Q139 223 121 205Z" fill="url(#mGirlHair)"/>
+    <path d="M126 196 C126 213 138 223 157 224 C177 223 191 213 193 194" fill="url(#mSkin)" stroke="#b27d70" stroke-width="2"/>
+    <path d="M137 158 Q155 143 181 157 Q198 169 194 188 Q171 175 153 182 Q140 188 130 201 Q124 177 137 158Z" fill="url(#mGirlHair)"/>
+    <g class="pony">
+      <path d="M191 177 C224 174 234 204 232 230 C230 255 215 271 197 263 C207 246 208 222 196 202Z" fill="url(#mGirlHair)"/>
+      <path d="M207 213 C221 229 218 252 206 259" fill="none" stroke="#634b55" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path d="M121 229 Q109 240 109 258" fill="none" stroke="#ddd0d2" stroke-width="10" stroke-linecap="round"/>
+    <path d="M202 229 Q212 242 211 257" fill="none" stroke="#ddd0d2" stroke-width="10" stroke-linecap="round"/>
+    <path d="M142 460 L135 470 Q140 478 151 474 L158 467" fill="#342d2c"/>
+    <path d="M221 458 L219 470 Q227 478 237 470 L243 461" fill="#342d2c"/>
+  </g>
+  <g opacity=".6">
+    <circle cx="74" cy="153" r="2.4" fill="#ffe4a7"/><circle cx="421" cy="125" r="1.8" fill="#fff4cb"/>
+    <path d="M75 94 Q87 67 104 94 Q86 86 75 94Z" fill="#f5d28b" opacity=".65"/>
+    <path d="M414 186 Q426 159 443 186 Q425 178 414 186Z" fill="#f5d28b" opacity=".5"/>
+  </g>
+</svg>

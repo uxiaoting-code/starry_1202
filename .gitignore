@@ -1,0 +1,5 @@
+node_modules/
+assets/incoming/
+*.tmp
+.DS_Store
+Thumbs.db

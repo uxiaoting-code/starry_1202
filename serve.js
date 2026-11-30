@@ -1,0 +1,89 @@
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { spawn } = require("child_process");
+
+const root = __dirname;
+const preferredPort = Number(process.env.PORT || 4173);
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
+  ".wav": "audio/wav",
+  ".mp3": "audio/mpeg",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/plain; charset=utf-8",
+};
+
+function send(response, status, body, type = "text/plain; charset=utf-8") {
+  response.writeHead(status, {
+    "Content-Type": type,
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+  });
+  response.end(body);
+}
+
+const server = http.createServer((request, response) => {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+  } catch (error) {
+    send(response, 400, "Bad request");
+    return;
+  }
+  const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const filePath = path.resolve(root, relative);
+  if (filePath !== root && !filePath.startsWith(`${root}${path.sep}`)) {
+    send(response, 403, "Forbidden");
+    return;
+  }
+  fs.stat(filePath, (statError, stat) => {
+    if (statError || !stat.isFile()) {
+      send(response, 404, "Not found");
+      return;
+    }
+    const extension = path.extname(filePath).toLowerCase();
+    response.writeHead(200, {
+      "Content-Type": mime[extension] || "application/octet-stream",
+      "Content-Length": stat.size,
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    fs.createReadStream(filePath).pipe(response);
+  });
+});
+
+function listen(port) {
+  server.once("error", (error) => {
+    if (error.code === "EADDRINUSE" && port < preferredPort + 20) {
+      listen(port + 1);
+      return;
+    }
+    console.error(error);
+    process.exitCode = 1;
+  });
+  server.listen(port, "127.0.0.1", () => {
+    const url = `http://127.0.0.1:${port}/`;
+    console.log(`\n星夜二十一已启动：${url}\n按 Ctrl+C 可停止服务。\n`);
+    if (process.argv.includes("--open")) {
+      spawn(process.env.ComSpec || "cmd.exe", ["/c", "start", "", url], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true,
+      }).unref();
+    }
+  });
+}
+
+listen(preferredPort);
+
