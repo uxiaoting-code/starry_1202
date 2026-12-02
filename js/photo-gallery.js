@@ -90,6 +90,9 @@ export function createPhotoGalleries() {
     img.addEventListener("load", () => {
       fallback.hidden = true;
       button.classList.remove("is-missing");
+      const aspect = img.naturalWidth / img.naturalHeight;
+      button.style.setProperty("--photo-aspect", aspect.toFixed(6));
+      button.dataset.orientation = aspect > 1.08 ? "landscape" : aspect < 0.92 ? "portrait" : "square";
     }, { once: true });
     fallback.hidden = false;
     frame.append(img, fallback);

@@ -1919,3 +1919,277 @@ body.is-locked .card { overflow: hidden; }
     margin-top: 40px;
   }
 }
+/* Natural-aspect photo frames: full image, no cropping */
+.photo-collage {
+  align-items: center;
+  justify-items: center;
+}
+
+.photo-card {
+  width: min(100%, var(--photo-max-width, 170px));
+  height: auto;
+  min-height: 0;
+  aspect-ratio: var(--photo-aspect, 1.25);
+  align-self: center;
+  justify-self: center;
+}
+
+.photo-card[data-orientation="landscape"] {
+  --photo-max-width: clamp(155px, 15vw, 190px);
+}
+
+.photo-card[data-orientation="portrait"] {
+  --photo-max-width: clamp(105px, 10.5vw, 150px);
+}
+
+.photo-card[data-orientation="square"] {
+  --photo-max-width: clamp(130px, 12vw, 170px);
+}
+
+.photo-float,
+.star-frame {
+  width: 100%;
+  height: 100%;
+}
+
+.star-frame {
+  padding: clamp(3px, 0.38vw, 5px);
+  border-radius: 17px;
+}
+
+.star-frame::before {
+  inset: 3px;
+  border-radius: 13px;
+}
+
+.star-frame::after {
+  inset: 6px;
+  border-radius: 11px;
+}
+
+.star-frame img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Birthday ring: fixed percentage widths keep the ring stable while using natural aspect ratios. */
+.birthday-ring .photo-card,
+.birthday-ring .photo-card[data-orientation="landscape"],
+.birthday-ring .photo-card[data-orientation="portrait"],
+.birthday-ring .photo-card[data-orientation="square"] {
+  width: 13.5%;
+  height: auto;
+  justify-self: auto;
+}
+
+.birthday-ring .photo-card[data-index="0"] {
+  left: 43.75%;
+  top: 0;
+  width: 12.5%;
+}
+
+.birthday-ring .photo-card[data-index="3"] {
+  left: 44.25%;
+  bottom: 0;
+  width: 11.5%;
+}
+
+.cake-core {
+  width: 18%;
+}
+
+@media (max-width: 900px) {
+  .photo-card[data-orientation="landscape"] {
+    --photo-max-width: clamp(135px, 20vw, 170px);
+  }
+
+  .photo-card[data-orientation="portrait"] {
+    --photo-max-width: clamp(100px, 16vw, 135px);
+  }
+
+  .photo-card[data-orientation="square"] {
+    --photo-max-width: clamp(115px, 18vw, 150px);
+  }
+
+  .birthday-ring .photo-card,
+  .birthday-ring .photo-card[data-orientation="landscape"],
+  .birthday-ring .photo-card[data-orientation="portrait"],
+  .birthday-ring .photo-card[data-orientation="square"] {
+    width: 18%;
+  }
+
+  .birthday-ring .photo-card[data-index="0"] {
+    left: 41%;
+    width: 18%;
+  }
+
+  .birthday-ring .photo-card[data-index="3"] {
+    left: 41%;
+    width: 18%;
+  }
+
+  .cake-core {
+    width: 24%;
+  }
+}
+
+@media (max-width: 620px) {
+  .photo-card[data-orientation="landscape"] {
+    --photo-max-width: clamp(125px, 34vw, 150px);
+  }
+
+  .photo-card[data-orientation="portrait"] {
+    --photo-max-width: clamp(88px, 27vw, 115px);
+  }
+
+  .photo-card[data-orientation="square"] {
+    --photo-max-width: clamp(105px, 30vw, 130px);
+  }
+
+  .birthday-ring .photo-card,
+  .birthday-ring .photo-card[data-orientation="landscape"],
+  .birthday-ring .photo-card[data-orientation="portrait"],
+  .birthday-ring .photo-card[data-orientation="square"] {
+    width: 22%;
+  }
+
+  .birthday-ring .photo-card[data-index="0"] {
+    left: 39%;
+    width: 22%;
+  }
+
+  .birthday-ring .photo-card[data-index="3"] {
+    left: 39%;
+    width: 22%;
+  }
+
+  .cake-core {
+    width: 33%;
+  }
+
+  .star-frame {
+    padding: 3px;
+    border-radius: 14px;
+  }
+
+  .star-frame::before {
+    inset: 2px;
+    border-radius: 11px;
+  }
+
+  .star-frame::after {
+    inset: 4px;
+    border-radius: 9px;
+  }
+
+  .star-frame img {
+    border-radius: 10px;
+  }
+}
+/* Final collision-free birthday ring after natural-aspect sizing */
+.cake-core {
+  width: 17%;
+}
+
+.birthday-ring .photo-card[data-index="0"] {
+  left: 44.5%;
+  width: 11%;
+}
+
+.birthday-ring .photo-card[data-index="3"] {
+  left: 44.75%;
+  width: 10.5%;
+}
+
+@media (min-width: 621px) and (max-width: 900px) {
+  .cake-core {
+    width: 22%;
+  }
+
+  .birthday-ring .photo-card[data-index="0"],
+  .birthday-ring .photo-card[data-index="3"] {
+    width: 16%;
+  }
+
+  .birthday-ring .photo-card[data-index="0"] {
+    left: 42%;
+  }
+
+  .birthday-ring .photo-card[data-index="3"] {
+    left: 42%;
+  }
+}
+.birthday-ring {
+  height: min(46svh, 350px);
+}
+
+.cake-core {
+  width: 15.5%;
+}
+
+@media (max-width: 900px) {
+  .birthday-ring {
+    height: min(46svh, 370px);
+  }
+
+  .cake-core {
+    width: 20%;
+  }
+}
+
+@media (max-width: 620px) {
+  .birthday-ring {
+    height: min(46svh, 390px);
+  }
+
+  .cake-core {
+    width: 30%;
+  }
+}
+/* Final central cake size to keep all six natural-aspect frames clear */
+.cake-core {
+  width: 14%;
+}
+
+@media (max-width: 900px) {
+  .cake-core {
+    width: 20%;
+  }
+}
+
+@media (max-width: 620px) {
+  .cake-core {
+    width: 30%;
+  }
+}
+@media (min-width: 621px) and (max-width: 900px) {
+  .birthday-ring .photo-card[data-index="0"] {
+    left: 42%;
+    width: 16%;
+  }
+
+  .birthday-ring .photo-card[data-index="3"] {
+    left: 42%;
+    width: 16%;
+  }
+}
+
+@media (max-width: 620px) {
+  .birthday-ring .photo-card[data-index="0"] {
+    left: 39%;
+    width: 22%;
+  }
+
+  .birthday-ring .photo-card[data-index="3"] {
+    left: 39%;
+    width: 22%;
+  }
+}
+@media (max-width: 620px) {
+  .photo-collage--3 .photo-card:last-child {
+    width: min(calc(50% - 5px), var(--photo-max-width, 130px));
+  }
+}

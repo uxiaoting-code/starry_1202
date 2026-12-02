@@ -47,7 +47,7 @@ node .\serve.js --open
 - `exam-01.png` 至 `exam-03.png`：3 张
 - `cute-01.png` 至 `cute-04.png`：4 张
 
-图片使用 `object-fit: contain`，不会被裁切。点击图片可以全屏查看。
+图片按原始宽高比等比缩放，使用 `object-fit: contain`，不会裁切或拉伸。点击图片可以全屏查看。
 
 ## 音乐与烟花
 
