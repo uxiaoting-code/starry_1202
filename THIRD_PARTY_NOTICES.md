@@ -1,5 +1,6 @@
-# 第三方许可
+# 第三方与素材说明
 
-- Three.js 0.160.0：MIT License，版权与许可声明保留在 `vendor/three.module.min.js` 文件头部。
-- ZCOOL KuaiLe（站酷快乐体）：SIL Open Font License 1.1，许可文本见 `assets/ZCOOLKuaiLe-OFL.txt`。
-- 背景音乐与第八页流行风伴奏均由本项目脚本生成，不包含第三方录音。
+- Three.js 0.160.0：MIT License，通过 jsDelivr CDN 加载。
+- ZCOOL KuaiLe：SIL Open Font License 1.1，许可文本见 `fonts/ZCOOLKuaiLe-OFL.txt`。
+- Only One 音频由用户提供，仅用于这张私人贺卡；项目本身不授予该录音的再分发许可。
+- 旧项目自行生成的背景音乐和临时 FFmpeg 工具不包含在最终网站中。

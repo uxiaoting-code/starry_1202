@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#08081d">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="description" content="一封只给紫老头的星空生日贺卡。">
   <title>星夜二十一 · 给紫老头</title>
-  <link rel="preload" href="assets/ZCOOLKuaiLe-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/ZCOOLKuaiLe-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-locked">
   <div class="sky-wash" aria-hidden="true"></div>
@@ -20,11 +20,8 @@
       <span>星夜 · 21</span>
     </a>
     <div class="topbar-actions">
-      <span id="music-needed" class="music-needed" hidden>轻触开启音乐</span>
-      <button id="music-toggle" class="icon-button" type="button" aria-label="关闭背景音乐" aria-pressed="true">
-        <span class="music-icon" aria-hidden="true">♫</span>
-        <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
+      <button id="music-needed" class="music-needed" type="button" hidden>♫ 轻触开启音乐</button>
+      <button id="music-toggle" class="icon-button" type="button" aria-label="关闭背景音乐" aria-pressed="true">🔊</button>
     </div>
   </header>
 
@@ -62,9 +59,7 @@
     </section>
 
     <section id="birthday" class="scene scene-birthday scene-gallery-page" data-scene="birthday" data-nav="生日">
-      <canvas id="cake-canvas" class="webgl cake-webgl cake-background" aria-hidden="true"></canvas>
       <div class="birthday-nebula" aria-hidden="true"></div>
-      <div class="cake-halo cake-halo--background" aria-hidden="true"></div>
       <div class="scene-stack">
         <header class="scene-heading scene-heading--top birthday-heading">
           <p class="eyebrow">CHAPTER 01 · HAPPY BIRTHDAY</p>
@@ -73,10 +68,13 @@
           </h2>
           <p class="scene-copy" data-reveal="body">愿你二十一岁的每一天，<br class="mobile-break">都有抬头就看得见的星光。</p>
         </header>
-        <div class="birthday-actions">
-          <button id="blow-candles" class="cake-action" type="button"><span aria-hidden="true">✦</span> 吹蜡烛许愿</button>
+        <div class="photo-collage birthday-ring" data-gallery="birthday" data-count="6" aria-label="围绕粒子蛋糕的六张生日回忆图片">
+          <div class="cake-core">
+            <div class="cake-core-glow" aria-hidden="true"></div>
+            <canvas id="cake-canvas" class="cake-particle-canvas" aria-hidden="true"></canvas>
+            <button id="blow-candles" class="cake-action" type="button"><span aria-hidden="true">✦</span> 吹蜡烛许愿</button>
+          </div>
         </div>
-        <div class="photo-collage" data-gallery="birthday" data-count="6" aria-label="六张生日回忆图片"></div>
       </div>
     </section>
 
@@ -95,7 +93,7 @@
           </h2>
           <p class="scene-copy" data-reveal="body">世界很大，幸好那天，<br>我们走了同一条路。</p>
         </header>
-        <div class="photo-collage" data-gallery="meeting" data-count="1" aria-label="一张初次见面图片"></div>
+        <div class="photo-collage" data-gallery="meeting" data-count="2" aria-label="两张初次见面图片"></div>
       </div>
     </section>
 
@@ -162,7 +160,7 @@
           </h2>
           <p class="scene-copy scene-copy--center" data-reveal="body">愿生活偶尔吓你一跳，<br>也总有温柔，稳稳接住你。</p>
         </header>
-        <div class="photo-collage photo-collage--playful" data-gallery="cute" data-count="3" aria-label="三张Cute漫画图片"></div>
+        <div class="photo-collage photo-collage--playful" data-gallery="cute" data-count="4" aria-label="四张Cute漫画图片"></div>
       </div>
     </section>
     <section id="ending" class="scene scene-ending" data-scene="ending" data-nav="续篇">
@@ -209,6 +207,10 @@
     <div class="noscript-note">这张贺卡需要开启 JavaScript 才能播放。请启用后重新打开。</div>
   </noscript>
 
-  <script type="module" src="script.js"></script>
+  <audio id="bgm" preload="auto">
+    <source src="onlyone.mp3" type="audio/mpeg">
+  </audio>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

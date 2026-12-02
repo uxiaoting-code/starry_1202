@@ -1,15 +1,12 @@
 import { clamp, isMobile, prefersReducedMotion, randomBetween } from "./particle-utils.js";
 
 const FIREWORK_COLORS = [
-  [255, 92, 118],
-  [255, 172, 64],
-  [255, 225, 86],
-  [91, 235, 141],
-  [85, 224, 255],
-  [104, 139, 255],
-  [185, 115, 255],
-  [255, 132, 209],
-  [255, 205, 235],
+  [255, 207, 105],
+  [255, 181, 76],
+  [255, 231, 166],
+  [255, 248, 222],
+  [236, 220, 255],
+  [204, 178, 255],
 ];
 
 function rgba(color, alpha) {
@@ -213,8 +210,9 @@ export function createFireworks(container, options = {}) {
   function triggerVolley() {
     if (reducedMotion) return;
     const amount = isMobile() ? 2 : 3;
+    launchCooldown = randomBetween(3.8, 5.2);
     for (let index = 0; index < amount; index += 1) {
-      const delay = index * randomBetween(120, 260);
+      const delay = index * randomBetween(520, 760);
       window.setTimeout(() => {
         if (active) launchRocket(randomBetween(width * 0.12, width * 0.88));
       }, delay);
@@ -224,9 +222,8 @@ export function createFireworks(container, options = {}) {
   function update(step) {
     ambientTime += step / 60;
     launchCooldown -= step / 60;
-    if (launchCooldown <= 0 && particles.length < config.maxParticles * 0.72) {
-      launchRocket();
-      launchCooldown = randomBetween(mobile ? 0.9 : 0.55, mobile ? 1.8 : 1.35);
+    if (launchCooldown <= 0 && particles.length < config.maxParticles * 0.66) {
+      triggerVolley();
     }
 
     for (let index = rockets.length - 1; index >= 0; index -= 1) {
@@ -302,7 +299,7 @@ export function createFireworks(container, options = {}) {
       return;
     }
     previousTime = performance.now();
-    launchCooldown = 0.25;
+    launchCooldown = 0;
     if (!reducedMotion) {
       triggerVolley();
       rafId = requestAnimationFrame(frame);
@@ -321,5 +318,5 @@ export function createFireworks(container, options = {}) {
     canvas.remove();
   }
 
-  return { setActive, triggerVolley, resize, dispose };
+  return { setActive, triggerVolley, start: () => setActive(true), stop: () => setActive(false), resize, dispose };
 }

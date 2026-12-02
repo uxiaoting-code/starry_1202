@@ -9,11 +9,11 @@ const SCENE_LABELS = {
 
 const SLOT_COUNTS = {
   birthday: 6,
-  meeting: 1,
+  meeting: 2,
   joy: 4,
   health: 3,
   exam: 3,
-  cute: 3,
+  cute: 4,
 };
 
 export const PHOTO_SLOTS = Object.fromEntries(
@@ -22,7 +22,7 @@ export const PHOTO_SLOTS = Object.fromEntries(
     Array.from({ length: count }, (_, index) => ({
       sceneId,
       index,
-      src: `assets/photos/${sceneId}-${String(index + 1).padStart(2, "0")}.png`,
+      src: `images/${sceneId}-${String(index + 1).padStart(2, "0")}.png`,
       alt: `${SCENE_LABELS[sceneId]}图片 ${index + 1}`,
     })),
   ]),
@@ -211,6 +211,3 @@ export function createPhotoGalleries() {
     },
   };
 }
-
-
-

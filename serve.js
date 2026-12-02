@@ -53,9 +53,36 @@ const server = http.createServer((request, response) => {
       return;
     }
     const extension = path.extname(filePath).toLowerCase();
+    const contentType = mime[extension] || "application/octet-stream";
+    const range = request.headers.range;
+    if (range) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (!match) {
+        send(response, 416, "Invalid range");
+        return;
+      }
+      const start = match[1] ? Number(match[1]) : 0;
+      const end = match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+      if (start > end || start >= stat.size) {
+        response.writeHead(416, { "Content-Range": `bytes */${stat.size}` });
+        response.end();
+        return;
+      }
+      response.writeHead(206, {
+        "Content-Type": contentType,
+        "Content-Length": end - start + 1,
+        "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(response);
+      return;
+    }
     response.writeHead(200, {
-      "Content-Type": mime[extension] || "application/octet-stream",
+      "Content-Type": contentType,
       "Content-Length": stat.size,
+      "Accept-Ranges": "bytes",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     });
@@ -86,4 +113,3 @@ function listen(port) {
 }
 
 listen(preferredPort);
-
