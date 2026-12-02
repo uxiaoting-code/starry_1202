@@ -1,6 +1,6 @@
 # 星夜二十一 · 给紫老头
 
-一套纯前端、移动端优先的八幕互动生日贺卡，包含星空密码门、Three.js 粒子心形、3D 星星蛋糕、Canvas 2D 粒子烟花、Q 版角色插画、逐字祝福、音乐盒生日歌和第八页流行风伴奏。
+一套纯前端、移动端优先的八幕互动生日贺卡，包含星空密码门、Three.js 粒子心形、3D 星星蛋糕、Canvas 2D 粒子烟花、全粒子烟花标题、图片拼贴、逐字祝福和音乐盒生日歌。
 
 ## 本地打开
 
@@ -23,13 +23,12 @@ node .\serve.js --open
 ## 内容与素材
 
 - 主文案、页面结构位于 `index.html`。
-- 逐字动画、音乐切换和主要交互位于 `script.js`。
+- 逐字动画、粒子标题、图片拼贴、音乐切换和主要交互位于 `script.js`、`firework-title.js` 与 `photo-gallery.js`。
 - 烟花模块位于 `fireworks.js`，已经和主页面生命周期、视口可见性联动。
-- 当前 V1 插画位于 `assets/art/`，是可替换的 SVG 占位成稿。
-- 如需换成豆包生成的透明 PNG，保留原文件名并更新 HTML 中的图片后缀即可；建议保持 4:5 竖版和至少 1200px 宽。
-- 第三页的 `meeting.svg` 是优先留给你手绘的位置。
+- 正式图片统一放在 `assets/photos/`，命名与顺序见该目录内的 README。
 - 未来录音可加到 `assets/audio/`，并在对应 `<section>` 上增加 `data-voice="assets/audio/vo_02.mp3"`。页面会自动压低背景音乐。
-- 开场至故事页的背景音乐由 `tools/generate-bgm.js` 自行合成，重新生成命令为 `node .\tools\generate-bgm.js`。\n- 第八页流行风伴奏由 `tools/generate-pop-ending.js` 自行合成，文件为 `assets/audio/pop-ending.wav`；如要换成自己的流行音乐，保持文件名替换即可。
+- 开场至故事页的背景音乐由 `tools/generate-bgm.js` 自行合成，重新生成命令为 `node .\tools\generate-bgm.js`。
+- 第八页流行风伴奏由 `tools/generate-pop-ending.js` 自行合成，文件为 `assets/audio/pop-ending.wav`；如要换成自己的流行音乐，保持文件名替换即可。
 
 ## 发布到 GitHub Pages
 
@@ -39,3 +38,10 @@ node .\serve.js --open
 4. 等待部署完成后打开 `https://<你的用户名>.github.io/starry-1202/`。
 
 仓库名包含暗号 `1202`，因此分享网址时会暴露这串数字；这是按当前方案故意保留的结果。
+## 可选：部署到 Render
+
+如果想改用 Render，不需要运行 Python。将本项目作为 **Static Site** 发布即可：
+
+- Build Command：留空
+- Publish Directory：`.`（项目根目录）
+- 页面仍然是 HTML/CSS/JavaScript 版本，粒子烟花效果保持不变。

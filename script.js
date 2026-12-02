@@ -1,5 +1,7 @@
 import * as THREE from "./vendor/three.module.min.js";
 import { createFireworks } from "./fireworks.js";
+import { createFireworkTitle } from "./firework-title.js";
+import { createPhotoGalleries } from "./photo-gallery.js";
 import {
   clamp,
   createGlowTexture,
@@ -35,6 +37,34 @@ let page7SoundPlayed = false;
 let endingRevealTimer = 0;
 let endingRevealRun = 0;
 let endingRevealBusy = false;
+
+let photoGalleries = null;
+const fireworkTitles = new Map();
+
+function createCoverSparks() {
+  const layer = document.querySelector("#cover-sparks");
+  if (!layer) return;
+  for (let index = 0; index < 16; index += 1) {
+    const spark = document.createElement("i");
+    spark.className = "cover-spark";
+    spark.style.setProperty("--x", `${4 + Math.random() * 92}%`);
+    spark.style.setProperty("--y", `${10 + Math.random() * 76}%`);
+    spark.style.setProperty("--spark-size", `${1.5 + Math.random() * 3.2}px`);
+    spark.style.setProperty("--spark-duration", `${3.2 + Math.random() * 4.5}s`);
+    spark.style.setProperty("--spark-delay", `${Math.random() * -7}s`);
+    layer.appendChild(spark);
+  }
+}
+
+function initializeVisualModules() {
+  document.querySelectorAll("[data-firework-title]").forEach((element) => {
+    const scene = element.closest(".scene");
+    if (!scene) return;
+    fireworkTitles.set(scene.id, createFireworkTitle(element, { reducedMotion: reduceMotion }));
+  });
+  photoGalleries = createPhotoGalleries();
+  createCoverSparks();
+}
 
 const storyConfig = [
   { id: "unlock", nav: "暗号" },
@@ -317,10 +347,11 @@ class CakeScene {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    this.camera.position.set(0, 2.4, 7.6);
+    this.camera.position.set(0, 2.4, 10.6);
     this.camera.lookAt(0, 0.65, 0);
     this.root = new THREE.Group();
     this.root.position.y = -0.55;
+    this.root.scale.setScalar(0.88);
     this.scene.add(this.root);
     this.flames = [];
     this.candleTargets = [];
@@ -829,6 +860,7 @@ function finishRevealForCurrent() {
     character.style.transitionDelay = "0ms";
     character.classList.add("is-revealed");
   });
+  fireworkTitles.get(section.id)?.finish();
   revealBusy = false;
   nextButton.disabled = false;
 }
@@ -873,6 +905,7 @@ function finishRevealNow() {
     finishEndingRevealNow();
     return;
   }
+  fireworkTitles.get(scenes[currentIndex]?.id)?.finish();
   if (!revealBusy) return;
   finishRevealForCurrent();
 }
@@ -981,9 +1014,14 @@ try {
 
 function syncWebglScenes() {
   const pageVisible = !document.hidden;
+  const currentSceneId = scenes[currentIndex]?.id;
   starScene?.setActive(pageVisible && unlocked && currentIndex === 0);
   cakeScene?.setActive(pageVisible && unlocked && currentIndex === 1);
   fireworks?.setActive(pageVisible && unlocked && currentIndex === 7);
+  fireworkTitles.forEach((controller, sceneId) => {
+    controller.setActive(pageVisible && unlocked && sceneId === currentSceneId);
+  });
+  photoGalleries?.setActive(pageVisible && unlocked && currentIndex > 0 ? currentSceneId : null);
 }
 
 let activationToken = 0;
@@ -1116,8 +1154,11 @@ document.addEventListener("visibilitychange", syncWebglScenes);
 window.addEventListener("beforeunload", () => {
   starScene?.dispose();
   fireworks?.dispose();
+  photoGalleries?.dispose();
+  fireworkTitles.forEach((controller) => controller.dispose());
 });
 
+initializeVisualModules();
 scenes.forEach((section, sectionIndex) => {
   if (sectionIndex > 0) {
     section.inert = true;

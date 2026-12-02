@@ -34,6 +34,7 @@
     <section id="unlock" class="scene scene-unlock is-current" data-scene="unlock" data-nav="暗号">
       <canvas id="star-canvas" class="webgl backdrop-webgl" aria-hidden="true"></canvas>
       <div class="unlock-nebula" aria-hidden="true"></div>
+      <div id="cover-sparks" class="cover-sparks" aria-hidden="true"></div>
 
       <div class="unlock-content">
         <p class="eyebrow cover-eyebrow">A LITTLE UNIVERSE FOR YOU</p>
@@ -60,124 +61,110 @@
       <p class="webgl-note" id="webgl-note" hidden>星光暂时无法点亮，但故事仍在继续。</p>
     </section>
 
-    <section id="birthday" class="scene scene-birthday" data-scene="birthday" data-nav="生日">
+    <section id="birthday" class="scene scene-birthday scene-gallery-page" data-scene="birthday" data-nav="生日">
+      <canvas id="cake-canvas" class="webgl cake-webgl cake-background" aria-hidden="true"></canvas>
       <div class="birthday-nebula" aria-hidden="true"></div>
-      <div class="birthday-layout">
-        <header class="scene-heading birthday-heading">
+      <div class="cake-halo cake-halo--background" aria-hidden="true"></div>
+      <div class="scene-stack">
+        <header class="scene-heading scene-heading--top birthday-heading">
           <p class="eyebrow">CHAPTER 01 · HAPPY BIRTHDAY</p>
-          <h2 class="reveal-title" data-reveal="title">21岁生日快乐呀，<br>紫老头。</h2>
+          <h2 class="firework-title firework-title--birthday" data-firework-title data-title-lines="21岁生日快乐呀，|紫老头。" aria-label="21岁生日快乐呀，紫老头。">
+            <span class="title-source" aria-hidden="true">21岁生日快乐呀，<br>紫老头。</span>
+          </h2>
           <p class="scene-copy" data-reveal="body">愿你二十一岁的每一天，<br class="mobile-break">都有抬头就看得见的星光。</p>
         </header>
-
-        <div class="cake-zone">
-          <div class="cake-halo" aria-hidden="true"></div>
-          <canvas id="cake-canvas" class="webgl cake-webgl" aria-label="可点击蜡烛的三维星星蛋糕"></canvas>
-
-          <div class="run-orbit run-orbit--boy" aria-hidden="true">
-            <div class="runner runner--boy"><img src="assets/art/birthday-boy.svg" alt=""></div>
-          </div>
-          <div class="run-orbit run-orbit--girl" aria-hidden="true">
-            <div class="runner runner--girl"><img src="assets/art/birthday-girl.svg" alt=""></div>
-          </div>
-
-          <button id="blow-candles" class="cake-action" type="button">
-            <span aria-hidden="true">✦</span> 轻点蜡烛，替我许个愿
-          </button>
+        <div class="birthday-actions">
+          <button id="blow-candles" class="cake-action" type="button"><span aria-hidden="true">✦</span> 吹蜡烛许愿</button>
         </div>
+        <div class="photo-collage" data-gallery="birthday" data-count="6" aria-label="六张生日回忆图片"></div>
       </div>
     </section>
 
-    <section id="meeting" class="scene scene-meeting" data-scene="meeting" data-nav="初见">
+    <section id="meeting" class="scene scene-meeting scene-gallery-page" data-scene="meeting" data-nav="初见">
       <div class="street-scene" aria-hidden="true">
         <div class="sunset-orb"></div>
         <div class="street-light street-light--left"></div>
         <div class="street-light street-light--right"></div>
         <div class="street-road"></div>
       </div>
-      <div class="story-layout">
-        <header class="scene-heading story-heading story-heading--light">
+      <div class="scene-stack">
+        <header class="scene-heading scene-heading--top story-heading story-heading--light">
           <p class="eyebrow">CHAPTER 02 · THE FIRST HELLO</p>
-          <h2 class="reveal-title" data-reveal="title">初次见面</h2>
+          <h2 class="firework-title" data-firework-title data-title-lines="初次见面" aria-label="初次见面">
+            <span class="title-source" aria-hidden="true">初次见面</span>
+          </h2>
           <p class="scene-copy" data-reveal="body">世界很大，幸好那天，<br>我们走了同一条路。</p>
         </header>
-        <figure class="art-frame meeting-frame">
-          <img id="meeting-art" src="assets/art/meeting.svg" alt="紫老头和小太阳背着书包并肩走在放学路上的背影">
-          <figcaption class="handmade-note">这一页，留给慢慢画下来的我们。</figcaption>
-        </figure>
+        <div class="photo-collage" data-gallery="meeting" data-count="1" aria-label="一张初次见面图片"></div>
       </div>
     </section>
 
-    <section id="joy" class="scene scene-joy" data-scene="joy" data-nav="开心">
+    <section id="joy" class="scene scene-joy scene-gallery-page" data-scene="joy" data-nav="开心">
       <div class="room-light" aria-hidden="true"></div>
       <div class="window-glow" aria-hidden="true"></div>
-      <div class="story-layout story-layout--split">
-        <header class="scene-heading story-heading">
+      <div class="scene-stack">
+        <header class="scene-heading scene-heading--top story-heading">
           <p class="eyebrow">CHAPTER 03 · EVERY DAY</p>
-          <h2 class="reveal-title" data-reveal="title">天天开心</h2>
+          <h2 class="firework-title" data-firework-title data-title-lines="天天开心" aria-label="天天开心">
+            <span class="title-source" aria-hidden="true">天天开心</span>
+          </h2>
           <p class="scene-copy" data-reveal="body">想追的番永不烂尾，<br>想躺的沙发永远刚好接住你。</p>
           <p class="tiny-mood">今日份幸福：<strong>100%</strong></p>
         </header>
-        <figure class="art-frame art-frame--chill">
-          <img src="assets/art/chill.svg" alt="紫老头缩在椅子上抱着抱枕追番">
-          <figcaption>请勿打扰，番剧加载中。</figcaption>
-        </figure>
+        <div class="photo-collage" data-gallery="joy" data-count="4" aria-label="四张开心日常图片"></div>
       </div>
     </section>
 
-    <section id="health" class="scene scene-health" data-scene="health" data-nav="健康">
+    <section id="health" class="scene scene-health scene-gallery-page" data-scene="health" data-nav="健康">
       <div class="court-lines" aria-hidden="true"></div>
       <div class="court-glow" aria-hidden="true"></div>
-      <div class="story-layout story-layout--split">
-        <header class="scene-heading story-heading story-heading--light">
+      <div class="scene-stack">
+        <header class="scene-heading scene-heading--top story-heading story-heading--light">
           <p class="eyebrow">CHAPTER 04 · STAY STRONG</p>
-          <h2 class="reveal-title" data-reveal="title">身体健康</h2>
+          <h2 class="firework-title" data-firework-title data-title-lines="身体健康" aria-label="身体健康">
+            <span class="title-source" aria-hidden="true">身体健康</span>
+          </h2>
           <p class="scene-copy" data-reveal="body">愿你每次起跳都稳稳落地，<br>每次奔跑都有风让路。</p>
           <p class="tiny-mood tiny-mood--light">15号 · 全场最佳</p>
         </header>
-        <figure class="art-frame art-frame--sport">
-          <img src="assets/art/basketball.svg" alt="穿白色15号球衣的紫老头在打篮球，小太阳在场边加油">
-          <figcaption>起跳，落地，得分。</figcaption>
-        </figure>
+        <div class="photo-collage" data-gallery="health" data-count="3" aria-label="三张健康运动图片"></div>
       </div>
     </section>
 
-    <section id="exam" class="scene scene-exam" data-scene="exam" data-nav="考研">
+    <section id="exam" class="scene scene-exam scene-gallery-page" data-scene="exam" data-nav="考研">
       <div class="bookshelf bookshelf--left" aria-hidden="true"></div>
       <div class="bookshelf bookshelf--right" aria-hidden="true"></div>
       <div class="desk-glow" aria-hidden="true"></div>
-      <div class="story-layout story-layout--split">
-        <header class="scene-heading story-heading story-heading--light">
+      <div class="scene-stack">
+        <header class="scene-heading scene-heading--top story-heading story-heading--light">
           <p class="eyebrow">CHAPTER 05 · KEEP GOING</p>
-          <h2 class="reveal-title" data-reveal="title">考研加油</h2>
+          <h2 class="firework-title" data-firework-title data-title-lines="考研加油" aria-label="考研加油">
+            <span class="title-source" aria-hidden="true">考研加油</span>
+          </h2>
           <p class="scene-copy" data-reveal="body">那些认真翻过的书页，<br>会在未来某天，替你回答坚持。</p>
           <p class="tiny-mood tiny-mood--light">今晚也要早点睡。</p>
         </header>
-        <figure class="art-frame art-frame--study">
-          <img src="assets/art/study.svg" alt="紫老头和小太阳在图书馆的书桌前一起学习">
-          <figcaption>书页有光，答案也会来。</figcaption>
-        </figure>
+        <div class="photo-collage" data-gallery="exam" data-count="3" aria-label="三张考研学习图片"></div>
       </div>
     </section>
 
-    <section id="cute" class="scene scene-cute" data-scene="cute" data-nav="Cute">
+    <section id="cute" class="scene scene-cute scene-gallery-page" data-scene="cute" data-nav="Cute">
       <div class="comic-burst" aria-hidden="true"></div>
       <div class="comic-words" aria-hidden="true">
         <span class="rumble">轰隆隆——</span>
         <span class="crack">咔！</span>
       </div>
-      <div class="cute-layout">
-        <div class="cute-copy">
+      <div class="scene-stack">
+        <header class="scene-heading scene-heading--top cute-copy">
           <p class="eyebrow">CHAPTER 06 · PLOT TWIST</p>
-          <p class="cute-word reveal-title" data-reveal="title">CUTE!</p>
+          <h2 class="firework-title firework-title--cute" data-firework-title data-title-lines="CUTE!" aria-label="CUTE">
+            <span class="title-source" aria-hidden="true">CUTE!</span>
+          </h2>
           <p class="scene-copy scene-copy--center" data-reveal="body">愿生活偶尔吓你一跳，<br>也总有温柔，稳稳接住你。</p>
-        </div>
-        <figure class="art-frame art-frame--funny">
-          <img src="assets/art/funny.svg" alt="紫老头坐在后仰的椅子上差点摔倒，小太阳在旁边紧张地伸手">
-          <figcaption>稳住，别摔！</figcaption>
-        </figure>
+        </header>
+        <div class="photo-collage photo-collage--playful" data-gallery="cute" data-count="3" aria-label="三张Cute漫画图片"></div>
       </div>
     </section>
-
     <section id="ending" class="scene scene-ending" data-scene="ending" data-nav="续篇">
       <div id="fireworks-layer" class="fireworks-layer" aria-hidden="true"></div>
       <div class="ending-vignette" aria-hidden="true"></div>
@@ -203,6 +190,20 @@
     <span id="scene-count" class="scene-count">02 / 08</span>
     <button id="next-scene" class="nav-arrow" type="button" aria-label="下一幕">→</button>
   </div>
+
+  <dialog id="photo-lightbox" class="photo-lightbox" aria-labelledby="lightbox-caption">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭大图">×</button>
+    <button id="lightbox-prev" class="lightbox-arrow lightbox-prev" type="button" aria-label="上一张图片">←</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-image" src="" alt="">
+      <div id="lightbox-placeholder" class="lightbox-placeholder" hidden>
+        <b>✦</b>
+        <span>这张图片还没有放入</span>
+      </div>
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button id="lightbox-next" class="lightbox-arrow lightbox-next" type="button" aria-label="下一张图片">→</button>
+  </dialog>
 
   <noscript>
     <div class="noscript-note">这张贺卡需要开启 JavaScript 才能播放。请启用后重新打开。</div>
