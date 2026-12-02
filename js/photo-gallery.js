@@ -22,7 +22,7 @@ export const PHOTO_SLOTS = Object.fromEntries(
     Array.from({ length: count }, (_, index) => ({
       sceneId,
       index,
-      src: `images/${sceneId}-${String(index + 1).padStart(2, "0")}.png`,
+      src: `images/${sceneId}-${String(index + 1).padStart(2, "0")}.webp`,
       alt: `${SCENE_LABELS[sceneId]}图片 ${index + 1}`,
     })),
   ]),
@@ -77,6 +77,7 @@ export function createPhotoGalleries() {
     img.alt = item.alt;
     img.loading = "lazy";
     img.decoding = "async";
+    img.fetchPriority = "low";
     const fallback = document.createElement("span");
     fallback.className = "photo-placeholder";
     fallback.innerHTML = `<b>✦</b><span>${item.alt}</span><small>等待放入图片</small>`;

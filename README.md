@@ -19,7 +19,7 @@ fonts/
 vendor/three.module.min.js
 ```
 
-`onlyone.mp3` 由项目中的 OGG 源文件转码为 192kbps、44.1kHz、双声道 MP3。原始 OGG 不参与网页加载。
+`onlyone.mp3` 由项目中的 OGG 源文件转码为 128kbps、44.1kHz、双声道 MP3。原始 OGG 不参与网页加载。
 
 ## 本地打开
 
@@ -51,14 +51,14 @@ node .\serve.js --open
 
 图片由“紫老头”六个子文件夹按文件名时间升序复制而来，只读取了这些子文件夹：
 
-- `birthday-01.png` 至 `birthday-06.png`：6 张，围绕中央粒子蛋糕
-- `meeting-01.png` 至 `meeting-02.png`：2 张
-- `joy-01.png` 至 `joy-04.png`：4 张
-- `health-01.png` 至 `health-03.png`：3 张
-- `exam-01.png` 至 `exam-03.png`：3 张
-- `cute-01.png` 至 `cute-04.png`：4 张
+- `birthday-01.webp` 至 `birthday-06.webp`：6 张，围绕中央粒子蛋糕
+- `meeting-01.webp` 至 `meeting-02.webp`：2 张
+- `joy-01.webp` 至 `joy-04.webp`：4 张
+- `health-01.webp` 至 `health-03.webp`：3 张
+- `exam-01.webp` 至 `exam-03.webp`：3 张
+- `cute-01.webp` 至 `cute-04.webp`：4 张
 
-图片按原始宽高比等比缩放，使用 `object-fit: contain`，不会裁切或拉伸。点击图片可以全屏查看。
+图片已转换为 WebP 以减少手机加载压力；页面按原始宽高比等比缩放，使用 `object-fit: contain`，不会裁切或拉伸。点击图片可以全屏查看。
 
 ## 音乐与烟花
 

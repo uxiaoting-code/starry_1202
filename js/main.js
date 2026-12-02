@@ -227,6 +227,23 @@ async function startMusic() {
   }
 }
 
+function resumeMusicIfNeeded() {
+  if (!unlocked || musicMuted || document.hidden || !musicStarted || bgm.ended) return;
+  if (!bgm.paused) return;
+  bgm.play().then(() => {
+    musicNeeded.hidden = true;
+    updateMusicButton();
+  }).catch(() => {
+    musicNeeded.hidden = false;
+    updateMusicButton();
+  });
+}
+
+bgm.addEventListener("waiting", () => window.setTimeout(resumeMusicIfNeeded, 450));
+bgm.addEventListener("stalled", () => window.setTimeout(resumeMusicIfNeeded, 650));
+bgm.addEventListener("pause", () => window.setTimeout(resumeMusicIfNeeded, 180));
+window.setInterval(resumeMusicIfNeeded, 2000);
+
 function toggleMusic() {
   if (!musicMuted && musicStarted) {
     musicMuted = true;
@@ -666,7 +683,10 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-document.addEventListener("visibilitychange", syncWebglScenes);
+document.addEventListener("visibilitychange", () => {
+  syncWebglScenes();
+  if (!document.hidden) window.setTimeout(resumeMusicIfNeeded, 150);
+});
 window.addEventListener("beforeunload", () => {
   starScene?.dispose();
   cakeScene?.dispose();
