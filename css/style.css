@@ -2288,3 +2288,109 @@ body.is-locked .card { overflow: hidden; }
     width: 36%;
   }
 }
+/* Unlock page: fit desktop fullscreen and short viewports without hiding the password */
+.scene-unlock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  height: 100vh;
+  height: 100svh;
+  padding: clamp(68px, 9vh, 112px) clamp(16px, 4vw, 48px) clamp(20px, 5vh, 64px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scene-unlock::-webkit-scrollbar { display: none; }
+
+.unlock-content {
+  flex: 0 0 auto;
+  width: min(92vw, 760px);
+  min-height: 0;
+  margin: auto;
+  padding: 0;
+}
+
+.cover-eyebrow {
+  margin-bottom: clamp(10px, 2.1vh, 26px);
+}
+
+.cover-title {
+  font-size: clamp(40px, min(7vw, 10vh), 88px);
+  line-height: 1.05;
+}
+
+.cover-title span {
+  margin-top: clamp(6px, 1.2vh, 12px);
+  font-size: clamp(18px, min(3.3vw, 5.2vh), 41px);
+}
+
+.unlock-quote {
+  margin: clamp(12px, 2.6vh, 28px) 0 clamp(16px, 3.6vh, 38px);
+  font-size: clamp(14px, min(1.6vw, 2.2vh), 18px);
+  line-height: 1.65;
+}
+
+.unlock-message {
+  min-height: 22px;
+  margin-top: clamp(8px, 1.5vh, 16px);
+}
+
+.secret-note {
+  margin-top: clamp(12px, 3vh, 40px);
+}
+
+.scroll-invitation {
+  pointer-events: none;
+}
+
+@media (max-height: 700px) and (min-width: 621px) {
+  .scene-unlock {
+    align-items: flex-start;
+    padding-top: max(68px, 8vh);
+    padding-bottom: 18px;
+  }
+
+  .unlock-content {
+    margin-top: 0;
+    margin-bottom: auto;
+  }
+
+  .cover-eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .unlock-quote {
+    margin-top: 10px;
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+
+  .secret-note {
+    margin-top: 12px;
+  }
+
+  .scroll-invitation {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  .scene-unlock {
+    align-items: flex-start;
+    padding-top: 58px;
+    padding-bottom: 16px;
+  }
+
+  .cover-eyebrow,
+  .secret-note,
+  .scroll-invitation {
+    display: none;
+  }
+
+  .unlock-quote {
+    margin: 8px 0 12px;
+  }
+}
