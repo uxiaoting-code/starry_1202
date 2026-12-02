@@ -1,21 +1,20 @@
-import * as THREE from "./vendor/three.module.min.js";
-import {
-  createGlowTexture,
-  easeOutCubic,
-  isMobile,
-  prefersReducedMotion,
-  randomBetween,
-  resizeRenderer,
-} from "./particle-utils.js";
+import { clamp, isMobile, prefersReducedMotion, randomBetween } from "./particle-utils.js";
 
-const PALETTE = [
-  new THREE.Color("#ffd36a"),
-  new THREE.Color("#ffd36a"),
-  new THREE.Color("#ffe8b5"),
-  new THREE.Color("#fff8e8"),
-  new THREE.Color("#e9d8ff"),
-  new THREE.Color("#fff2c7"),
+const FIREWORK_COLORS = [
+  [255, 92, 118],
+  [255, 172, 64],
+  [255, 225, 86],
+  [91, 235, 141],
+  [85, 224, 255],
+  [104, 139, 255],
+  [185, 115, 255],
+  [255, 132, 209],
+  [255, 205, 235],
 ];
+
+function rgba(color, alpha) {
+  return `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+}
 
 export function createFireworks(container, options = {}) {
   if (!container) throw new Error("Fireworks container is required.");
@@ -23,310 +22,293 @@ export function createFireworks(container, options = {}) {
   const mobile = isMobile();
   const reducedMotion = options.reducedMotion ?? prefersReducedMotion();
   const config = {
-    shellsPerVolley: mobile ? 3 : 4,
-    particlesPerShell: mobile ? 54 : 100,
-    volleyInterval: 4.8,
-    burstLife: 2.15,
-    maxPixelRatio: mobile ? 1.5 : 2,
+    maxParticles: mobile ? 2600 : 4200,
+    maxDpr: mobile ? 1.5 : 2,
+    primaryMin: mobile ? 64 : 90,
+    primaryMax: mobile ? 100 : 140,
+    secondaryMin: 18,
+    secondaryMax: 32,
+    secondaryChance: 0.15,
+    starCount: mobile ? 90 : 150,
     ...options,
   };
 
-  const renderer = new THREE.WebGLRenderer({
-    alpha: true,
-    antialias: true,
-    powerPreference: "high-performance",
-  });
-  renderer.setClearColor(0x000000, 0);
-  renderer.domElement.setAttribute("aria-hidden", "true");
-  container.appendChild(renderer.domElement);
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  container.appendChild(canvas);
+  const context = canvas.getContext("2d", { alpha: true, desynchronized: true });
+  if (!context) throw new Error("Canvas 2D is unavailable.");
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 100);
-  camera.position.z = 12;
-
-  const glowTexture = new THREE.CanvasTexture(createGlowTexture(64));
-  glowTexture.needsUpdate = true;
-
-  const bursts = [];
-  const rockets = [];
-  const pendingRockets = [];
+  let width = 1;
+  let height = 1;
+  let dpr = 1;
+  let scale = 1;
   let active = false;
   let rafId = 0;
-  let lastTime = 0;
-  let elapsed = 0;
-  let nextVolleyAt = 0.35;
-  let dimensions = { width: 1, height: 1 };
+  let previousTime = 0;
+  let ambientTime = 0;
+  let launchCooldown = 0.4;
+  let stars = [];
+  const rockets = [];
+  const particles = [];
+
+  class Particle {
+    constructor(x, y, color, angle, speed, isChild = false) {
+      this.x = x;
+      this.y = y;
+      this.color = color;
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+      this.maxLife = randomBetween(50, 100);
+      this.life = this.maxLife;
+      this.size = isChild ? randomBetween(0.7, 1.6) * scale : randomBetween(1.5, 3.1) * scale;
+      this.friction = 0.96;
+      this.isChild = isChild;
+      this.flicker = Math.random() < 0.3;
+      this.explodeOnDeath = !isChild && Math.random() < config.secondaryChance;
+    }
+
+    update(step) {
+      this.vy += 0.08 * scale * step;
+      this.x += this.vx * step;
+      this.y += this.vy * step;
+      this.vx *= Math.pow(this.friction, step);
+      this.vy *= Math.pow(this.friction, step);
+      this.life -= step;
+      if (this.size > 0.2) this.size -= 0.02 * scale * step;
+    }
+
+    draw() {
+      if (this.life <= 0) return;
+      const lifeRatio = clamp(this.life / this.maxLife, 0, 1);
+      let alpha = 255 * lifeRatio;
+      if (this.flicker && Math.random() < 0.1) alpha = 50;
+      const radius = Math.max(0.7, this.size);
+      context.beginPath();
+      context.fillStyle = rgba(this.color, alpha / 255);
+      context.arc(this.x, this.y, radius, 0, Math.PI * 2);
+      context.fill();
+      if (radius > 1.2) {
+        context.beginPath();
+        context.fillStyle = `rgba(255,255,248,${(alpha / 255) * 0.82})`;
+        context.arc(this.x, this.y, Math.max(0.55, radius * 0.42), 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+  }
+
+  class Rocket {
+    constructor(x, targetY, color) {
+      this.x = x;
+      this.y = height + 12 * scale;
+      this.targetY = targetY;
+      this.vy = randomBetween(-12, -9) * scale;
+      this.color = color;
+      this.speed = randomBetween(1.2, 2.4) * scale;
+    }
+
+    update(step) {
+      this.y += this.vy * step;
+      this.vy += 0.15 * scale * step;
+      if (Math.random() < 0.5 * step && particles.length < config.maxParticles) {
+        const angle = randomBetween(Math.PI / 2 - 0.34, Math.PI / 2 + 0.34);
+        const trailColor = [255, Math.floor(randomBetween(155, 255)), 65];
+        particles.push(new Particle(this.x, this.y, trailColor, angle, this.speed, true));
+      }
+    }
+
+    draw() {
+      context.beginPath();
+      context.fillStyle = "rgba(255,244,196,0.95)";
+      context.arc(this.x, this.y, 2.2 * scale, 0, Math.PI * 2);
+      context.fill();
+      context.beginPath();
+      context.fillStyle = rgba(this.color, 0.85);
+      context.arc(this.x, this.y, 1.1 * scale, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    exploded() {
+      return this.y <= this.targetY || this.vy >= 0;
+    }
+  }
+
+  function makeStars() {
+    stars = Array.from({ length: config.starCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: randomBetween(0.55, 1.85) * Math.min(1.35, scale),
+      alpha: randomBetween(0.22, 0.8),
+      phase: Math.random() * Math.PI * 2,
+      drift: randomBetween(0.08, 0.24),
+      warm: Math.random() < 0.24,
+    }));
+  }
+
+  function drawStarField(time) {
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    stars.forEach((star) => {
+      const twinkle = 0.58 + 0.42 * Math.sin(time * star.drift + star.phase);
+      const alpha = star.alpha * twinkle;
+      const x = (star.x + Math.sin(time * 0.08 + star.phase) * 1.4 + width) % width;
+      const y = (star.y - time * 0.8 + height * 10) % height;
+      context.beginPath();
+      context.fillStyle = star.warm ? `rgba(255,232,181,${alpha})` : `rgba(216,207,255,${alpha})`;
+      context.arc(x, y, star.size, 0, Math.PI * 2);
+      context.fill();
+      if (star.size > 1.35) {
+        context.strokeStyle = `rgba(255,248,220,${alpha * 0.4})`;
+        context.lineWidth = 0.7;
+        context.beginPath();
+        context.moveTo(x - star.size * 2.4, y);
+        context.lineTo(x + star.size * 2.4, y);
+        context.moveTo(x, y - star.size * 2.4);
+        context.lineTo(x, y + star.size * 2.4);
+        context.stroke();
+      }
+    });
+    context.restore();
+  }
 
   function resize() {
-    dimensions = resizeRenderer(renderer, camera, container, config.maxPixelRatio);
-    renderOnce();
+    width = Math.max(1, container.clientWidth);
+    height = Math.max(1, container.clientHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, config.maxDpr);
+    scale = clamp(Math.min(width, height) / 700, 0.64, 1.35);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    makeStars();
+    renderStatic();
   }
 
-  function makeStaticSky() {
-    const count = 42;
-    const positions = new Float32Array(count * 3);
-    for (let index = 0; index < count; index += 1) {
-      positions[index * 3] = randomBetween(-9, 9);
-      positions[index * 3 + 1] = randomBetween(-6, 8);
-      positions[index * 3 + 2] = randomBetween(-2, 0);
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const material = new THREE.PointsMaterial({
-      color: 0xffe2a1,
-      size: 0.08,
-      map: glowTexture,
-      transparent: true,
-      opacity: 0.72,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const points = new THREE.Points(geometry, material);
-    points.userData.static = true;
-    scene.add(points);
+  function shiftedColor(base) {
+    return base.map((value) => clamp(value + Math.floor(randomBetween(-42, 42)), 0, 255));
   }
 
-  if (reducedMotion) makeStaticSky();
-
-  function createRocket(launchAt, x, targetY) {
-    const color = Math.random() < 0.14 ? 0xdac6ff : 0xffe6a7;
-    const spriteMaterial = new THREE.SpriteMaterial({
-      map: glowTexture,
-      color,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const sprite = new THREE.Sprite(spriteMaterial);
-    sprite.scale.set(0.22, 0.38, 1);
-    scene.add(sprite);
-
-    const trailCount = 10;
-    const trailPositions = new Float32Array(trailCount * 3);
-    for (let index = 0; index < trailCount; index += 1) {
-      trailPositions[index * 3] = x;
-      trailPositions[index * 3 + 1] = -9 + index * 0.014;
-    }
-    const trailGeometry = new THREE.BufferGeometry();
-    trailGeometry.setAttribute("position", new THREE.BufferAttribute(trailPositions, 3));
-    const trailMaterial = new THREE.PointsMaterial({
-      color: 0xffcd73,
-      size: 0.075,
-      map: glowTexture,
-      transparent: true,
-      opacity: 0.55,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const trail = new THREE.Points(trailGeometry, trailMaterial);
-    scene.add(trail);
-
-    rockets.push({
-      launchAt,
-      x,
-      targetY,
-      sprite,
-      trail,
-      trailPositions,
-      startY: -9.2,
-      startedAt: null,
-      duration: randomBetween(0.82, 1.05),
-      color,
-    });
-  }
-
-  function queueVolley() {
-    const slots = config.shellsPerVolley === 4
-      ? [-3.8, -1.25, 1.25, 3.8]
-      : [-2.55, 0, 2.55];
-    const offsets = config.shellsPerVolley === 4 ? [0, 0.8, 1.6, 2.4] : [0, 1, 2];
-    slots.forEach((slot, index) => {
-      pendingRockets.push({
-        launchAt: elapsed + offsets[index],
-        x: slot + randomBetween(-0.35, 0.35),
-        targetY: randomBetween(2.2, 5.0),
-      });
-    });
-    nextVolleyAt = elapsed + config.volleyInterval;
-  }
-
-  function createBurst(position, preferredColor) {
-    const count = config.particlesPerShell;
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const velocities = new Float32Array(count * 3);
-    const palette = PALETTE;
-    const main = new THREE.Color(preferredColor);
-
-    for (let index = 0; index < count; index += 1) {
-      positions[index * 3] = position.x;
-      positions[index * 3 + 1] = position.y;
-      positions[index * 3 + 2] = randomBetween(-0.4, 0.4);
-
-      const random = index + 0.5;
-      const phi = Math.acos(1 - (2 * random) / count);
-      const theta = Math.PI * (1 + Math.sqrt(5)) * index;
-      const speed = randomBetween(1.8, 3.7);
-      velocities[index * 3] = Math.sin(phi) * Math.cos(theta) * speed;
-      velocities[index * 3 + 1] = Math.cos(phi) * speed;
-      velocities[index * 3 + 2] = Math.sin(phi) * Math.sin(theta) * speed * 0.28;
-
-      const color = index % 10 === 0 ? palette[4] : (index % 3 === 0 ? main : palette[index % palette.length]);
-      colors[index * 3] = color.r;
-      colors[index * 3 + 1] = color.g;
-      colors[index * 3 + 2] = color.b;
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({
-      size: mobile ? 0.13 : 0.115,
-      map: glowTexture,
-      vertexColors: true,
-      transparent: true,
-      opacity: 1,
-      alphaTest: 0.015,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      sizeAttenuation: true,
-    });
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
-    bursts.push({ points, velocities, age: 0, life: config.burstLife });
-  }
-
-  function explodeRocket(rocket) {
-    scene.remove(rocket.sprite, rocket.trail);
-    rocket.sprite.material.dispose();
-    rocket.trail.geometry.dispose();
-    rocket.trail.material.dispose();
-    createBurst(new THREE.Vector3(rocket.x, rocket.targetY, 0), rocket.color);
-  }
-
-  function updateRocket(rocket) {
-    if (rocket.startedAt === null) rocket.startedAt = elapsed;
-    const progress = Math.min(1, (elapsed - rocket.startedAt) / rocket.duration);
-    const eased = easeOutCubic(progress);
-    const y = rocket.startY + (rocket.targetY - rocket.startY) * eased;
-    const wobble = Math.sin(progress * Math.PI * 4) * 0.035 * (1 - progress);
-    rocket.sprite.position.set(rocket.x + wobble, y, 0);
-
-    const positions = rocket.trail.geometry.attributes.position.array;
-    for (let index = positions.length - 3; index >= 3; index -= 3) {
-      positions[index] = positions[index - 3];
-      positions[index + 1] = positions[index - 2];
-      positions[index + 2] = positions[index - 1];
-    }
-    positions[0] = rocket.sprite.position.x;
-    positions[1] = y - 0.08;
-    positions[2] = 0;
-    rocket.trail.geometry.attributes.position.needsUpdate = true;
-    rocket.trail.material.opacity = 0.58 * (1 - progress * 0.45);
-
-    return progress >= 1;
-  }
-
-  function updateBursts(delta) {
-    for (let burstIndex = bursts.length - 1; burstIndex >= 0; burstIndex -= 1) {
-      const burst = bursts[burstIndex];
-      burst.age += delta;
-      const positions = burst.points.geometry.attributes.position.array;
-      const velocities = burst.velocities;
-      for (let index = 0; index < positions.length; index += 3) {
-        velocities[index] *= 0.995;
-        velocities[index + 1] = velocities[index + 1] * 0.995 - 1.22 * delta;
-        velocities[index + 2] *= 0.995;
-        positions[index] += velocities[index] * delta;
-        positions[index + 1] += velocities[index + 1] * delta;
-        positions[index + 2] += velocities[index + 2] * delta;
-      }
-      burst.points.geometry.attributes.position.needsUpdate = true;
-      burst.points.material.opacity = Math.max(0, 1 - burst.age / burst.life);
-      if (burst.age >= burst.life) {
-        scene.remove(burst.points);
-        burst.points.geometry.dispose();
-        burst.points.material.dispose();
-        bursts.splice(burstIndex, 1);
-      }
+  function explode(x, y, baseColor, secondary = false) {
+    if (particles.length >= config.maxParticles) return;
+    const min = secondary ? config.secondaryMin : config.primaryMin;
+    const max = secondary ? config.secondaryMax : config.primaryMax;
+    const count = Math.floor(randomBetween(min, max + 1));
+    const available = Math.max(0, config.maxParticles - particles.length);
+    for (let index = 0; index < Math.min(count, available); index += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      let speed = secondary ? randomBetween(1.2, 4.2) : randomBetween(3.1, 8.0);
+      speed *= scale;
+      const particle = new Particle(x, y, shiftedColor(baseColor), angle, speed, secondary);
+      if (secondary) particle.explodeOnDeath = false;
+      particles.push(particle);
     }
   }
 
-  function update(delta) {
-    elapsed += delta;
-    if (elapsed >= nextVolleyAt) queueVolley();
-
-    for (let index = pendingRockets.length - 1; index >= 0; index -= 1) {
-      const pending = pendingRockets[index];
-      if (elapsed >= pending.launchAt) {
-        createRocket(pending.launchAt, pending.x, pending.targetY);
-        pendingRockets.splice(index, 1);
-      }
-    }
-
-    for (let index = rockets.length - 1; index >= 0; index -= 1) {
-      if (elapsed < rockets[index].launchAt) continue;
-      if (updateRocket(rockets[index])) {
-        explodeRocket(rockets[index]);
-        rockets.splice(index, 1);
-      }
-    }
-    updateBursts(delta);
-  }
-
-  function renderOnce() {
-    renderer.render(scene, camera);
-  }
-
-  function frame(now) {
-    if (!active) return;
-    const delta = Math.min(0.05, (now - lastTime) / 1000 || 0);
-    lastTime = now;
-    update(delta);
-    renderOnce();
-    rafId = requestAnimationFrame(frame);
-  }
-
-  function clearDynamicObjects() {
-    pendingRockets.length = 0;
-    rockets.forEach((rocket) => {
-      scene.remove(rocket.sprite, rocket.trail);
-      rocket.sprite.material.dispose();
-      rocket.trail.geometry.dispose();
-      rocket.trail.material.dispose();
-    });
-    rockets.length = 0;
-    bursts.forEach((burst) => {
-      scene.remove(burst.points);
-      burst.points.geometry.dispose();
-      burst.points.material.dispose();
-    });
-    bursts.length = 0;
-  }
-
-  function setActive(nextActive) {
-    if (nextActive === active) return;
-    active = Boolean(nextActive);
-    if (!active) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-      clearDynamicObjects();
-      return;
-    }
-    clearDynamicObjects();
-    elapsed = 0;
-    nextVolleyAt = 0.35;
-    lastTime = performance.now();
-    if (reducedMotion) {
-      renderOnce();
-      return;
-    }
-    rafId = requestAnimationFrame(frame);
+  function launchRocket(x = randomBetween(width * 0.1, width * 0.9), targetY = randomBetween(height * 0.12, height * 0.46)) {
+    const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+    rockets.push(new Rocket(x, targetY, color));
   }
 
   function triggerVolley() {
     if (reducedMotion) return;
-    queueVolley();
+    const amount = isMobile() ? 2 : 3;
+    for (let index = 0; index < amount; index += 1) {
+      const delay = index * randomBetween(120, 260);
+      window.setTimeout(() => {
+        if (active) launchRocket(randomBetween(width * 0.12, width * 0.88));
+      }, delay);
+    }
+  }
+
+  function update(step) {
+    ambientTime += step / 60;
+    launchCooldown -= step / 60;
+    if (launchCooldown <= 0 && particles.length < config.maxParticles * 0.72) {
+      launchRocket();
+      launchCooldown = randomBetween(mobile ? 0.9 : 0.55, mobile ? 1.8 : 1.35);
+    }
+
+    for (let index = rockets.length - 1; index >= 0; index -= 1) {
+      const rocket = rockets[index];
+      rocket.update(step);
+      if (rocket.exploded()) {
+        explode(rocket.x, rocket.y, rocket.color);
+        rockets.splice(index, 1);
+      }
+    }
+
+    for (let index = particles.length - 1; index >= 0; index -= 1) {
+      const particle = particles[index];
+      particle.update(step);
+      if (particle.life <= 0) {
+        if (particle.explodeOnDeath) explode(particle.x, particle.y, particle.color, true);
+        particles.splice(index, 1);
+      }
+    }
+  }
+
+  function draw() {
+    context.save();
+    context.globalCompositeOperation = "destination-out";
+    context.fillStyle = "rgba(0,0,0,0.18)";
+    context.fillRect(0, 0, width, height);
+    context.restore();
+
+    drawStarField(ambientTime);
+    context.save();
+    context.globalCompositeOperation = "lighter";
+    rockets.forEach((rocket) => rocket.draw());
+    particles.forEach((particle) => particle.draw());
+    context.restore();
+  }
+
+  function renderStatic() {
+    context.clearRect(0, 0, width, height);
+    drawStarField(0);
+    if (reducedMotion) {
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      for (let index = 0; index < 18; index += 1) {
+        context.beginPath();
+        context.fillStyle = `rgba(255,219,145,${randomBetween(0.25, 0.65)})`;
+        context.arc(randomBetween(width * 0.15, width * 0.85), randomBetween(height * 0.12, height * 0.44), randomBetween(0.8, 1.8), 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+    }
+  }
+
+  function frame(now) {
+    if (!active) return;
+    const delta = Math.min(0.05, (now - previousTime) / 1000 || 0);
+    previousTime = now;
+    update(Math.min(2.6, delta * 60));
+    draw();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function setActive(nextActive) {
+    const next = Boolean(nextActive);
+    if (next === active) return;
+    active = next;
+    if (!active) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      rockets.length = 0;
+      particles.length = 0;
+      context.clearRect(0, 0, width, height);
+      drawStarField(0);
+      return;
+    }
+    previousTime = performance.now();
+    launchCooldown = 0.25;
+    if (!reducedMotion) {
+      triggerVolley();
+      rafId = requestAnimationFrame(frame);
+    } else {
+      renderStatic();
+    }
   }
 
   const resizeObserver = new ResizeObserver(resize);
@@ -336,10 +318,7 @@ export function createFireworks(container, options = {}) {
   function dispose() {
     setActive(false);
     resizeObserver.disconnect();
-    clearDynamicObjects();
-    glowTexture.dispose();
-    renderer.dispose();
-    renderer.domElement.remove();
+    canvas.remove();
   }
 
   return { setActive, triggerVolley, resize, dispose };

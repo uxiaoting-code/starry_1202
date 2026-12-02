@@ -32,8 +32,9 @@ let unlocked = false;
 let revealRun = 0;
 let revealBusy = false;
 let page7SoundPlayed = false;
-let typewriterTimer = 0;
-let typewriterRun = 0;
+let endingRevealTimer = 0;
+let endingRevealRun = 0;
+let endingRevealBusy = false;
 
 const storyConfig = [
   { id: "unlock", nav: "暗号" },
@@ -593,12 +594,19 @@ try {
 
 /* Music and sound */
 const bgm = new Audio("assets/audio/bgm.wav");
+const endingBgm = new Audio("assets/audio/pop-ending.wav");
 bgm.loop = true;
 bgm.preload = "auto";
 bgm.volume = 0.2;
+endingBgm.loop = true;
+endingBgm.preload = "auto";
+endingBgm.volume = 0;
+
 let musicMuted = false;
 let audioContext = null;
 let musicStarted = false;
+let endingMusicActive = false;
+const fadeTokens = new WeakMap();
 
 try {
   musicMuted = localStorage.getItem("starry-1202-muted") === "true";
@@ -606,10 +614,37 @@ try {
   musicMuted = false;
 }
 
+function currentTrack() {
+  return endingMusicActive ? endingBgm : bgm;
+}
+
 function updateMusicButton() {
-  const playing = musicStarted && !musicMuted && !bgm.paused;
+  const track = currentTrack();
+  const playing = musicStarted && !musicMuted && !track.paused;
   musicToggle.setAttribute("aria-pressed", String(playing));
   musicToggle.setAttribute("aria-label", playing ? "关闭背景音乐" : "打开背景音乐");
+}
+
+function stopAudioFade(audio) {
+  fadeTokens.set(audio, (fadeTokens.get(audio) || 0) + 1);
+}
+
+function fadeAudio(audio, targetVolume, duration = 700, onComplete = null) {
+  stopAudioFade(audio);
+  const token = fadeTokens.get(audio);
+  const from = audio.volume;
+  const started = performance.now();
+  const step = (now) => {
+    if (fadeTokens.get(audio) !== token) return;
+    const progress = clamp((now - started) / duration, 0, 1);
+    audio.volume = from + (targetVolume - from) * progress;
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else if (onComplete) {
+      onComplete();
+    }
+  };
+  requestAnimationFrame(step);
 }
 
 async function startMusic() {
@@ -617,9 +652,11 @@ async function startMusic() {
     updateMusicButton();
     return;
   }
+  const track = currentTrack();
   try {
-    await bgm.play();
+    await track.play();
     musicStarted = true;
+    fadeAudio(track, endingMusicActive ? 0.28 : 0.2, 900);
     musicNeeded.hidden = true;
     updateMusicButton();
   } catch (error) {
@@ -628,14 +665,64 @@ async function startMusic() {
   }
 }
 
+function switchToEndingMusic() {
+  endingMusicActive = true;
+  if (!musicStarted || musicMuted) {
+    updateMusicButton();
+    return;
+  }
+  endingBgm.currentTime = 0;
+  endingBgm.play().then(() => {
+    musicNeeded.hidden = true;
+    fadeAudio(endingBgm, 0.28, 950);
+    fadeAudio(bgm, 0, 700, () => {
+      if (endingMusicActive) bgm.pause();
+    });
+    updateMusicButton();
+  }).catch(() => {
+    musicNeeded.hidden = false;
+    updateMusicButton();
+  });
+}
+
+function switchToStoryMusic() {
+  endingMusicActive = false;
+  if (!musicStarted || musicMuted) {
+    updateMusicButton();
+    return;
+  }
+  bgm.play().then(() => {
+    musicNeeded.hidden = true;
+    fadeAudio(bgm, 0.2, 850);
+    fadeAudio(endingBgm, 0, 650, () => {
+      if (!endingMusicActive) endingBgm.pause();
+    });
+    updateMusicButton();
+  }).catch(() => {
+    musicNeeded.hidden = false;
+    updateMusicButton();
+  });
+}
+
+function switchMusicForScene(index) {
+  if (index === 7) switchToEndingMusic();
+  else switchToStoryMusic();
+}
+
 function toggleMusic() {
   if (!musicMuted && musicStarted) {
     musicMuted = true;
+    stopAudioFade(bgm);
+    stopAudioFade(endingBgm);
     bgm.pause();
+    endingBgm.pause();
   } else {
     musicMuted = false;
     musicStarted = true;
-    bgm.play().then(() => { musicNeeded.hidden = true; }).catch(() => { musicNeeded.hidden = false; });
+    const track = currentTrack();
+    stopAudioFade(track);
+    track.volume = endingMusicActive ? 0.28 : 0.2;
+    track.play().then(() => { musicNeeded.hidden = true; }).catch(() => { musicNeeded.hidden = false; });
   }
   try { localStorage.setItem("starry-1202-muted", String(musicMuted)); } catch (error) { /* no-op */ }
   updateMusicButton();
@@ -782,53 +869,87 @@ function revealScene(section) {
 }
 
 function finishRevealNow() {
+  if (currentIndex === 7 && endingRevealBusy) {
+    finishEndingRevealNow();
+    return;
+  }
   if (!revealBusy) return;
   finishRevealForCurrent();
 }
 
-/* Ending typewriter */
-const typewriterElement = document.querySelector("#ending-typewriter");
-function stopTypewriter() {
-  typewriterRun += 1;
-  clearTimeout(typewriterTimer);
+/* Ending horizontal scroll reveal */
+const endingTitleMask = document.querySelector(".ending-title-mask");
+const endingTitle = document.querySelector(".ending-title");
+const endingScrollTitle = document.querySelector("#ending-scroll-title");
+
+function prepareEndingTitle() {
+  const fullText = endingScrollTitle.textContent.trim();
+  endingScrollTitle.textContent = "";
+  Array.from(fullText).forEach((character) => {
+    const span = document.createElement("span");
+    span.className = character === "." ? "ending-char is-dot" : "ending-char";
+    span.textContent = character;
+    endingScrollTitle.appendChild(span);
+  });
 }
-function startTypewriter() {
-  stopTypewriter();
-  const token = typewriterRun;
-  const fullText = "未完待续......";
+prepareEndingTitle();
+
+function stopEndingReveal(reset = true) {
+  endingRevealRun += 1;
+  clearTimeout(endingRevealTimer);
+  endingRevealBusy = false;
+  if (!reset) return;
+  endingTitleMask.classList.remove("is-ready");
+  endingTitle.classList.remove("is-drifting");
+  endingScrollTitle.querySelectorAll(".ending-char").forEach((character) => {
+    character.style.transitionDelay = "0ms";
+    character.classList.remove("is-revealed");
+  });
+}
+
+function finishEndingRevealNow() {
+  endingRevealRun += 1;
+  clearTimeout(endingRevealTimer);
+  endingScrollTitle.querySelectorAll(".ending-char").forEach((character) => {
+    character.style.transitionDelay = "0ms";
+    character.classList.add("is-revealed");
+  });
+  endingTitleMask.classList.add("is-ready");
+  endingTitle.classList.add("is-drifting");
+  endingRevealBusy = false;
+}
+
+function startEndingReveal() {
+  stopEndingReveal();
+  const token = endingRevealRun;
   if (reduceMotion) {
-    typewriterElement.textContent = fullText;
+    finishEndingRevealNow();
     return;
   }
-  let visible = false;
-  let position = fullText.length;
-  let deleting = true;
-
-  typewriterElement.textContent = fullText;
-  const tick = () => {
-    if (token !== typewriterRun) return;
-    if (deleting) {
-      position -= 1;
-      typewriterElement.textContent = fullText.slice(0, Math.max(0, position));
-      if (position <= 0) {
-        deleting = false;
-        position = 0;
-        typewriterTimer = window.setTimeout(tick, 650);
-        return;
-      }
-      typewriterTimer = window.setTimeout(tick, 72);
+  endingRevealBusy = true;
+  const characters = Array.from(endingScrollTitle.querySelectorAll(".ending-char"));
+  characters.forEach((character) => {
+    character.style.transitionDelay = "0ms";
+    character.classList.remove("is-revealed");
+  });
+  let index = 0;
+  const revealNext = () => {
+    if (token !== endingRevealRun) return;
+    const character = characters[index];
+    if (character) character.classList.add("is-revealed");
+    index += 1;
+    if (index < characters.length) {
+      endingRevealTimer = window.setTimeout(revealNext, 105);
     } else {
-      position += 1;
-      typewriterElement.textContent = fullText.slice(0, position);
-      if (position >= fullText.length) {
-        deleting = true;
-        typewriterTimer = window.setTimeout(tick, 2200);
-        return;
-      }
-      typewriterTimer = window.setTimeout(tick, 135);
+      endingTitleMask.classList.add("is-ready");
+      endingRevealTimer = window.setTimeout(() => {
+        if (token !== endingRevealRun) return;
+        endingTitle.classList.add("is-drifting");
+        endingRevealBusy = false;
+      }, 1100);
     }
   };
-  typewriterTimer = window.setTimeout(tick, 2200);
+  endingRevealTimer = window.setTimeout(revealNext, 280);
 }
 
 /* Optional future voice files: add data-voice="assets/audio/vo_02.mp3" to a scene. */
@@ -886,8 +1007,9 @@ function activateScene(index) {
   revealBusy = false;
   if (unlocked && index > 0) revealScene(scenes[index]);
 
-  if (index === 7) startTypewriter();
-  else stopTypewriter();
+  if (index === 7) startEndingReveal();
+  else stopEndingReveal();
+  if (unlocked) switchMusicForScene(index);
 
   if (unlocked && index === 6 && !page7SoundPlayed) playComicSound();
   if (unlocked && index > 0) playOptionalVoice(scenes[index]);
@@ -1006,7 +1128,3 @@ updateNavigation(0);
 starScene?.setActive(true);
 updateMusicButton();
 if (!musicMuted) musicNeeded.hidden = true;
-
-
-
-

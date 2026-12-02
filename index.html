@@ -180,18 +180,14 @@
 
     <section id="ending" class="scene scene-ending" data-scene="ending" data-nav="续篇">
       <div id="fireworks-layer" class="fireworks-layer" aria-hidden="true"></div>
-      <div class="balloon-layer" aria-hidden="true">
-        <span class="balloon balloon--1"></span>
-        <span class="balloon balloon--2"></span>
-        <span class="balloon balloon--3"></span>
-        <span class="balloon balloon--4"></span>
-        <span class="balloon balloon--5"></span>
-        <span class="balloon balloon--6"></span>
-      </div>
       <div class="ending-vignette" aria-hidden="true"></div>
       <div class="ending-content">
         <p class="eyebrow">THE STORY ISN'T OVER</p>
-        <h2 class="ending-title"><span id="ending-typewriter">未完待续......</span><i class="typing-caret" aria-hidden="true"></i></h2>
+        <div class="ending-title-mask">
+          <h2 class="ending-title" aria-label="未完待续......">
+            <span id="ending-scroll-title" aria-hidden="true">未完待续......</span>
+          </h2>
+        </div>
         <p class="ending-copy">这一页先写到这里。<br>下一颗星星亮起时，再见。</p>
         <div class="ending-signature" aria-label="不署名">
           <span></span><b>✦</b><span></span>
@@ -215,5 +211,3 @@
   <script type="module" src="script.js"></script>
 </body>
 </html>
-
-
