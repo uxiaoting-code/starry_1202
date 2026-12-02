@@ -302,7 +302,7 @@ class CakeParticleScene {
     } else {
       this.button.classList.remove("is-done");
       this.button.disabled = false;
-      this.button.innerHTML = `<span aria-hidden="true">✦</span> 吹蜡烛许愿 · 还剩 ${3 - this.extinguished} 根`;
+      this.button.innerHTML = `<span aria-hidden="true">✦</span> 点这里吹蜡烛许愿 · 还剩 ${3 - this.extinguished} 根`;
     }
   }
 
