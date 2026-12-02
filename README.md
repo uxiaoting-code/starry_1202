@@ -16,6 +16,7 @@ js/particle-utils.js
 images/
 onlyone.mp3
 fonts/
+vendor/three.module.min.js
 ```
 
 `onlyone.mp3` 由项目中的 OGG 源文件转码为 192kbps、44.1kHz、双声道 MP3。原始 OGG 不参与网页加载。
@@ -28,7 +29,7 @@ fonts/
 node .\serve.js --open
 ```
 
-不要直接双击 `index.html`，浏览器会限制本地 ES Module、音频拖动和 Three.js CDN 模块的加载。
+不要直接双击 `index.html`，浏览器会限制本地 ES Module 和音频拖动，请使用启动器。
 
 ## 用手机预览
 
@@ -65,15 +66,9 @@ node .\serve.js --open
 - 进入最后一页时跳转到 `67` 秒副歌，`seeked` 后同步启动烟花。
 - 再次进入最后一页会重新跳到 67 秒并重启烟花。
 - 右下角按钮控制全局静音；浏览器拦截自动播放时会出现手动播放按钮。
-- Three.js 0.160.0 通过 jsDelivr CDN 加载，用于首页星空和粒子图形。
+- Three.js 0.160.0 已随项目放在 `vendor/` 中，不依赖外部 CDN。
 - 烟花和粒子蛋糕使用 Canvas 2D 原生 JavaScript 绘制。
 
 ## 发布到 GitHub Pages
 
-1. 在 GitHub 创建公开仓库 `starry_1202`。
-2. 将本目录提交到 `main` 分支并推送。
-3. 打开 Settings → Pages，选择 `Deploy from a branch`。
-4. 分支选择 `main`，目录选择 `/(root)`，保存。
-5. 最终链接：`https://你的用户名.github.io/starry_1202/`。
-
-Three.js 使用 CDN，因此访问者打开页面时需要联网。
+当前仓库已经通过 GitHub Actions 部署：`https://uxiaoting-code.github.io/starry_1202/`。之后推送到 `main` 会自动触发 Pages 重新部署。

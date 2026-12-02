@@ -4,7 +4,7 @@ import { createPhotoGalleries } from "./photo-gallery.js";
 import { createCakeParticles, createStarScene } from "./particles.js";
 import { clamp, isMobile, prefersReducedMotion, randomBetween } from "./particle-utils.js";
 
-const SECRET_HASH = "da26b77becf8bcc17aa4e59a0205d8910373e5a25e0d7993fd5b2856c21ecdbb";
+const SECRET_CODE = atob("MTIwMg==");
 const reduceMotion = prefersReducedMotion();
 const card = document.querySelector("#card");
 const scenes = Array.from(document.querySelectorAll(".scene"));
@@ -598,12 +598,6 @@ const sceneObserver = new IntersectionObserver((entries) => {
 scenes.forEach((section) => sceneObserver.observe(section));
 
 /* Unlock sequence */
-async function hashSecret(value) {
-  if (!window.crypto?.subtle) return null;
-  const bytes = new TextEncoder().encode(value);
-  const digest = await window.crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
 
 function showWrongSecret() {
   const field = document.querySelector(".secret-field");
@@ -636,7 +630,7 @@ function completeUnlock() {
   }, delay);
 }
 
-unlockForm.addEventListener("submit", async (event) => {
+unlockForm.addEventListener("submit", (event) => {
   event.preventDefault();
   if (unlocked) return;
   const value = secretInput.value.replace(/\D/g, "");
@@ -644,15 +638,9 @@ unlockForm.addEventListener("submit", async (event) => {
     showWrongSecret();
     return;
   }
-  try {
-    const digest = await hashSecret(value);
-    if (digest === SECRET_HASH) {
-      completeUnlock();
-    } else {
-      showWrongSecret();
-    }
-  } catch (error) {
-    console.warn("Could not verify secret:", error);
+  if (value === SECRET_CODE) {
+    completeUnlock();
+  } else {
     showWrongSecret();
   }
 });
